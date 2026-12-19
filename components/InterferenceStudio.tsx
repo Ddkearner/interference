@@ -23,14 +23,14 @@ import type {
   PresetDefinition,
   SceneId,
 } from '@/types/interference';
+import { EdgeWorkspace } from './EdgeWorkspace';
 import { ExportModal } from './ExportModal';
 import { InspectorPanel } from './InspectorPanel';
-import { IslandWorkspace } from './IslandWorkspace';
 import { LibraryHome } from './LibraryHome';
 import { LibraryWorkspace } from './LibraryWorkspace';
 import { ViewportStage } from './ViewportStage';
 
-type ActiveView = 'home' | 'studio' | 'presets' | 'library' | 'island' | 'scenes';
+type ActiveView = 'home' | 'studio' | 'presets' | 'library' | 'edge' | 'scenes';
 
 export function InterferenceStudio() {
   const [view, setView] = useState<ActiveView>('home');
@@ -546,7 +546,7 @@ export function InterferenceStudio() {
           </span>
         </button>
 
-        {view !== 'home' && view !== 'library' && view !== 'island' && (
+        {view !== 'home' && view !== 'library' && view !== 'edge' && (
           <nav className="flex items-center gap-6 text-[13px] font-medium">
             {(
               [
@@ -590,7 +590,7 @@ export function InterferenceStudio() {
               <span>Library</span>
             </button>
           )}
-          {view !== 'home' && view !== 'library' && view !== 'island' && (
+          {view !== 'home' && view !== 'library' && view !== 'edge' && (
             <button
               type="button"
               onClick={() => {
@@ -611,7 +611,7 @@ export function InterferenceStudio() {
           brandName={params.brandName}
           onOpenWaveStudio={() => setView('studio')}
           onOpenGlassStudio={() => setView('library')}
-          onOpenIslandStudio={() => setView('island')}
+          onOpenEdgeStudio={() => setView('edge')}
         />
       )}
 
@@ -762,8 +762,8 @@ export function InterferenceStudio() {
         <LibraryWorkspace brandName={params.brandName} />
       )}
 
-      {view === 'island' && (
-        <IslandWorkspace brandName={params.brandName} />
+      {view === 'edge' && (
+        <EdgeWorkspace brandName={params.brandName} />
       )}
 
       {view === 'scenes' && (

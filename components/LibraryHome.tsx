@@ -2,9 +2,10 @@
 
 import { ArrowUpRight } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
-import { DynamicIsland } from '@/components/library/DynamicIsland';
-import { ISLAND_LOOKS, type IslandStateId } from '@/lib/islandPresets';
+import Image from 'next/image';
+import { useEffect, useRef } from 'react';
+import { ProgressiveEdgeOverlay } from '@/components/library/ProgressiveEdgeOverlay';
+import { EDGE_VARIANTS } from '@/lib/edgePresets';
 import { GLASS_LOOKS } from '@/lib/liquidGlassPresets';
 import { LiquidGlassRenderer } from '@/lib/liquidGlassRenderer';
 import { PHOTO_SCENE_URLS, buildGlassSceneCanvas } from '@/lib/liquidGlassScenes';
@@ -16,7 +17,7 @@ interface LibraryHomeProps {
   brandName: string;
   onOpenWaveStudio: () => void;
   onOpenGlassStudio: () => void;
-  onOpenIslandStudio: () => void;
+  onOpenEdgeStudio: () => void;
 }
 
 function WavePreviewCanvas({ brandName }: { brandName: string }) {
@@ -108,7 +109,7 @@ function GlassPreviewCanvas({ brandName }: { brandName: string }) {
     renderer.uploadTexture(buildGlassSceneCanvas('ui-editorial', brandName));
     const photoUrl = PHOTO_SCENE_URLS['photo-arch'];
     if (photoUrl) {
-      const img = new Image();
+      const img = new window.Image();
       img.onload = () => {
         renderer?.uploadTexture(img);
       };
@@ -183,46 +184,72 @@ function GlassPreviewCanvas({ brandName }: { brandName: string }) {
   );
 }
 
-const PREVIEW_STATES: IslandStateId[] = ['idle', 'upload', 'timer', 'success', 'call'];
-
-function IslandPreviewStage() {
-  const [idx, setIdx] = useState(1);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setIdx((prev) => (prev + 1) % PREVIEW_STATES.length);
-    }, 2150);
-    return () => clearInterval(id);
-  }, []);
-
+function EdgePreviewStage() {
   const previewParams = {
-    ...ISLAND_LOOKS[0].params,
-    size: 'compact' as const,
+    ...EDGE_VARIANTS[0].params,
+    spanPx: 92,
+    maxBlur: 20,
+    layers: 6,
+    tintOpacity: 24,
+    hairline: 45,
   };
 
   return (
     <div
       aria-hidden="true"
-      className="w-full h-full relative flex flex-col items-center justify-center overflow-hidden px-4"
-      style={{
-        background:
-          'radial-gradient(circle at 50% 24%, #252630 0%, #15161c 56%, #0c0d11 100%)',
-      }}
+      className="w-full h-full relative overflow-hidden bg-[#09090d]"
     >
-      {/* Subtle architectural dot matrix so motion & shadow depth read clearly */}
-      <div
-        className="absolute inset-0 opacity-30 pointer-events-none"
-        style={{
-          backgroundImage: 'radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px)',
-          backgroundSize: '20px 20px',
-        }}
-      />
-      <div className="relative z-10 w-full flex items-center justify-center">
-        <DynamicIsland
-          params={previewParams}
-          state={PREVIEW_STATES[idx]}
-          previewOnly
-        />
+      {/* Slowly gliding photography + typography passing underneath real stepped blur strata */}
+      <motion.div
+        animate={{ y: [0, -148, 0] }}
+        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+        className="px-5 pt-16 pb-10 space-y-3"
+      >
+        <div className="relative h-28 rounded-xl overflow-hidden border border-white/[0.08]">
+          <Image
+            src="/assets/images/glass_bg_architecture.jpg"
+            alt=""
+            fill
+            className="object-cover"
+            referrerPolicy="no-referrer"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent" />
+          <div className="absolute bottom-2.5 left-3 text-[12px] font-semibold text-white">
+            Concrete Pavilion
+          </div>
+        </div>
+        <div className="px-1">
+          <div className="font-display text-[17px] font-semibold tracking-tight text-white">
+            Optical Falloff
+          </div>
+          <div className="text-[11px] text-white/55 mt-0.5">
+            6 stacked blur masks · zero hard seam
+          </div>
+        </div>
+        <div className="relative h-28 rounded-xl overflow-hidden border border-white/[0.08]">
+          <Image
+            src="/assets/images/glass_bg_product.jpg"
+            alt=""
+            fill
+            className="object-cover"
+            referrerPolicy="no-referrer"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent" />
+          <div className="absolute bottom-2.5 left-3 text-[12px] font-semibold text-white">
+            Machined Vessel
+          </div>
+        </div>
+      </motion.div>
+
+      <ProgressiveEdgeOverlay params={previewParams} side="top" scrollRatio={1} />
+      <ProgressiveEdgeOverlay params={{ ...previewParams, spanPx: 68, hairline: 0 }} side="bottom" scrollRatio={1} />
+
+      <div className="absolute inset-x-0 top-0 h-11 px-4 z-30 flex items-center justify-between text-[11px] font-medium text-white/90">
+        <span className="flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#f08a6c]" />
+          <span>Sticky Header</span>
+        </span>
+        <span className="font-mono text-white/55">6× blur</span>
       </div>
     </div>
   );
@@ -232,7 +259,7 @@ export function LibraryHome({
   brandName,
   onOpenWaveStudio,
   onOpenGlassStudio,
-  onOpenIslandStudio,
+  onOpenEdgeStudio,
 }: LibraryHomeProps) {
   return (
     <main className="flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16 flex flex-col justify-center">
@@ -254,7 +281,7 @@ export function LibraryHome({
                 Wave Transitions
               </h2>
               <p className="text-[12.5px] text-[#8e8e9b] leading-snug">
-                24 looks · Optical swells & edge cling
+                24 looks · Optical swells &amp; edge cling
               </p>
             </div>
             <span className="shrink-0 w-8 h-8 rounded-full border border-white/[0.1] group-hover:border-white/[0.3] group-hover:bg-white group-hover:text-[#09090c] text-[#a4a4b0] flex items-center justify-center transition-colors">
@@ -291,22 +318,22 @@ export function LibraryHome({
 
         <motion.button
           type="button"
-          onClick={onOpenIslandStudio}
+          onClick={onOpenEdgeStudio}
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
           className="group text-left rounded-2xl bg-[#101015] border border-white/[0.08] hover:border-white/[0.22] overflow-hidden transition-colors flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f08a6c]"
         >
           <div className="aspect-[16/10] w-full overflow-hidden bg-[#0c0c10]">
-            <IslandPreviewStage />
+            <EdgePreviewStage />
           </div>
           <div className="p-5 flex-1 flex items-end justify-between gap-3">
             <div className="space-y-1 min-w-0">
               <h2 className="font-display text-[17.5px] font-semibold tracking-tight text-[#f5f5f7]">
-                Dynamic Island
+                Progressive Edge
               </h2>
               <p className="text-[12.5px] text-[#8e8e9b] leading-snug">
-                12 looks · Spring morph & split pills
+                12 variants · Optical blur &amp; scroll masks
               </p>
             </div>
             <span className="shrink-0 w-8 h-8 rounded-full border border-white/[0.1] group-hover:border-white/[0.3] group-hover:bg-white group-hover:text-[#09090c] text-[#a4a4b0] flex items-center justify-center transition-colors">

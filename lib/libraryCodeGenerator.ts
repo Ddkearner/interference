@@ -8,7 +8,9 @@ export type LibraryCategory =
   | 'tactile-controls'
   | 'optical-type'
   | 'indian-kala'
-  | 'dynamic-island';
+  | 'dynamic-island'
+  | 'sheet-drawer'
+  | 'progressive-edge';
 
 export interface LibraryExportSpec {
   id: string;
