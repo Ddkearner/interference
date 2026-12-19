@@ -6,7 +6,8 @@ export type LibraryCategory =
   | 'ambient-backdrops'
   | 'camera-optics'
   | 'tactile-controls'
-  | 'optical-type';
+  | 'optical-type'
+  | 'indian-kala';
 
 export interface LibraryExportSpec {
   id: string;

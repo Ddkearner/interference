@@ -31,6 +31,7 @@ interface LibraryHomeProps {
   onOpenCameraStudio: () => void;
   onOpenTactileStudio: () => void;
   onOpenTypeStudio: () => void;
+  onOpenIndianStudio: () => void;
 }
 
 function WavePreviewCanvas({ brandName }: { brandName: string }) {
@@ -738,6 +739,156 @@ function TypePreviewCanvas({ brandName }: { brandName: string }) {
   );
 }
 
+function IndianPreviewCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const pointerRef = useRef({ x: 0.56, y: 0.42, active: false });
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    canvas.width = 640;
+    canvas.height = 400;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+    let prev = performance.now();
+    let elapsed = 0;
+
+    const draw = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000));
+      prev = now;
+      elapsed += dt;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const lx = pointerRef.current.active
+        ? pointerRef.current.x * w
+        : cx + Math.sin(elapsed * 0.55) * w * 0.16;
+      const ly = pointerRef.current.active
+        ? pointerRef.current.y * h
+        : cy + Math.cos(elapsed * 0.42) * h * 0.12;
+
+      // Warm sandstone courtyard ground
+      const bg = ctx.createRadialGradient(lx, ly, 12, cx, cy, w * 0.65);
+      bg.addColorStop(0, '#5a321a');
+      bg.addColorStop(0.42, '#2d1810');
+      bg.addColorStop(1, '#160c08');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle Jali 8-point star background lattice catching warm golden light
+      ctx.save();
+      ctx.strokeStyle = 'rgba(235, 192, 122, 0.16)';
+      ctx.lineWidth = 1.2;
+      const step = 64;
+      for (let gx = -step; gx <= w + step; gx += step) {
+        for (let gy = -step; gy <= h + step; gy += step) {
+          ctx.save();
+          ctx.translate(gx, gy);
+          ctx.strokeRect(-14, -14, 28, 28);
+          ctx.rotate(Math.PI / 4);
+          ctx.strokeRect(-14, -14, 28, 28);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      // Golden warm aura behind the Kolam lotus
+      const aura = ctx.createRadialGradient(cx, cy, 8, cx, cy, 180);
+      aura.addColorStop(0, 'rgba(255, 190, 96, 0.38)');
+      aura.addColorStop(0.55, 'rgba(229, 134, 42, 0.14)');
+      aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 180, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Living 12-petal Pulli Kolam continuous rice-flour geometry
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(elapsed * 0.08);
+      for (let layer = 0; layer < 2; layer++) {
+        ctx.beginPath();
+        const petals = layer === 0 ? 12 : 8;
+        const baseR = layer === 0 ? 98 : 66;
+        const amp = layer === 0 ? 22 : 16;
+        for (let i = 0; i <= 180; i++) {
+          const a = (i / 180) * Math.PI * 2;
+          const r = baseR + Math.cos(a * petals + elapsed * (layer === 0 ? 0.6 : -0.8)) * amp;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = layer === 0 ? 'rgba(255, 246, 224, 0.88)' : 'rgba(244, 194, 100, 0.92)';
+        ctx.lineWidth = layer === 0 ? 2.2 : 1.7;
+        ctx.stroke();
+      }
+
+      // Traditional Pulli dots arranged in radial symmetry
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const dx = Math.cos(a) * 102;
+        const dy = Math.sin(a) * 102;
+        ctx.fillStyle = i % 2 === 0 ? '#fff7e8' : '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(dx, dy, i % 2 === 0 ? 3.2 : 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Center brass/kumkum bindu
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff5d6';
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle rising diya dust embers
+      for (let i = 0; i < 10; i++) {
+        const t = ((elapsed * (0.18 + i * 0.025) + i * 0.37) % 1);
+        const ex = cx + Math.sin(elapsed * 0.9 + i * 2.1) * (40 + i * 16);
+        const ey = h * 0.85 - t * h * 0.72;
+        ctx.fillStyle = `rgba(255, 214, 130, ${(1 - t) * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 1.4 + (1 - t) * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      rafId = requestAnimationFrame(draw);
+    };
+
+    rafId = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      onPointerMove={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        pointerRef.current = {
+          x: (e.clientX - rect.left) / rect.width,
+          y: (e.clientY - rect.top) / rect.height,
+          active: true,
+        };
+      }}
+      onPointerLeave={() => {
+        pointerRef.current.active = false;
+      }}
+      className="w-full h-full block object-cover"
+      aria-label="Live interactive preview of Kala Indian Craft"
+    />
+  );
+}
+
 export function LibraryHome({
   brandName,
   onOpenWaveStudio,
@@ -748,11 +899,12 @@ export function LibraryHome({
   onOpenCameraStudio,
   onOpenTactileStudio,
   onOpenTypeStudio,
+  onOpenIndianStudio,
 }: LibraryHomeProps) {
   return (
-    <main className="flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 py-9 sm:py-12 flex flex-col justify-center gap-6">
-      {/* Row 1: Two wide flagship optical studios */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <main className="flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 py-9 sm:py-12 flex flex-col justify-center">
+      {/* Symmetrical 3 x 3 Museum Gallery Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <motion.button
           type="button"
           onClick={onOpenWaveStudio}
@@ -766,10 +918,10 @@ export function LibraryHome({
           </div>
           <div className="p-5 flex-1 flex items-end justify-between gap-3">
             <div className="space-y-1 min-w-0">
-              <h2 className="font-display text-[19px] font-semibold tracking-tight text-[#f5f5f7]">
+              <h2 className="font-display text-[17.5px] font-semibold tracking-tight text-[#f5f5f7]">
                 Wave Transitions
               </h2>
-              <p className="text-[13px] text-[#8e8e9b] leading-snug">
+              <p className="text-[12.5px] text-[#8e8e9b] leading-snug">
                 24 looks · Optical swells & edge cling
               </p>
             </div>
@@ -792,10 +944,10 @@ export function LibraryHome({
           </div>
           <div className="p-5 flex-1 flex items-end justify-between gap-3">
             <div className="space-y-1 min-w-0">
-              <h2 className="font-display text-[19px] font-semibold tracking-tight text-[#f5f5f7]">
+              <h2 className="font-display text-[17.5px] font-semibold tracking-tight text-[#f5f5f7]">
                 Liquid Glass
               </h2>
-              <p className="text-[13px] text-[#8e8e9b] leading-snug">
+              <p className="text-[12.5px] text-[#8e8e9b] leading-snug">
                 12 looks · Real refraction lenses
               </p>
             </div>
@@ -804,10 +956,7 @@ export function LibraryHome({
             </span>
           </div>
         </motion.button>
-      </div>
 
-      {/* Rows 2 & 3: Balanced 3 + 3 grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <motion.button
           type="button"
           onClick={onOpenFoilStudio}
@@ -959,6 +1108,32 @@ export function LibraryHome({
               </p>
             </div>
             <span className="shrink-0 w-8 h-8 rounded-full border border-white/[0.1] group-hover:border-white/[0.3] group-hover:bg-white group-hover:text-[#09090c] text-[#a4a4b0] flex items-center justify-center transition-colors">
+              <ArrowUpRight className="w-4 h-4" />
+            </span>
+          </div>
+        </motion.button>
+
+        <motion.button
+          type="button"
+          onClick={onOpenIndianStudio}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
+          className="group text-left rounded-2xl bg-[#101015] border border-[#e3b85b]/20 hover:border-[#e3b85b]/55 overflow-hidden transition-colors flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f59e0b]"
+        >
+          <div className="aspect-[16/10] w-full overflow-hidden bg-[#160c08]">
+            <IndianPreviewCanvas />
+          </div>
+          <div className="p-5 flex-1 flex items-end justify-between gap-3">
+            <div className="space-y-1 min-w-0">
+              <h2 className="font-display text-[17.5px] font-semibold tracking-tight text-[#f5f5f7]">
+                Kala · Indian Craft
+              </h2>
+              <p className="text-[12.5px] text-[#b49d78] leading-snug">
+                12 crafts · Jali, Kolam, Diya & Zari
+              </p>
+            </div>
+            <span className="shrink-0 w-8 h-8 rounded-full border border-[#e3b85b]/30 group-hover:border-[#e3b85b] group-hover:bg-[#f2ca6b] group-hover:text-[#160c08] text-[#e3b85b] flex items-center justify-center transition-colors">
               <ArrowUpRight className="w-4 h-4" />
             </span>
           </div>

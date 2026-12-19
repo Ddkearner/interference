@@ -27,6 +27,7 @@ import { CameraWorkspace } from './CameraWorkspace';
 import { ExportModal } from './ExportModal';
 import { FluidWorkspace } from './FluidWorkspace';
 import { FoilWorkspace } from './FoilWorkspace';
+import { IndianWorkspace } from './IndianWorkspace';
 import { InspectorPanel } from './InspectorPanel';
 import { LibraryHome } from './LibraryHome';
 import { LibraryWorkspace } from './LibraryWorkspace';
@@ -35,7 +36,7 @@ import { TactileWorkspace } from './TactileWorkspace';
 import { TypeWorkspace } from './TypeWorkspace';
 import { ViewportStage } from './ViewportStage';
 
-type ActiveView = 'home' | 'studio' | 'presets' | 'library' | 'foil' | 'fluid' | 'reveals' | 'camera' | 'tactile' | 'type' | 'scenes';
+type ActiveView = 'home' | 'studio' | 'presets' | 'library' | 'foil' | 'fluid' | 'reveals' | 'camera' | 'tactile' | 'type' | 'indian' | 'scenes';
 
 export function InterferenceStudio() {
   const [view, setView] = useState<ActiveView>('home');
@@ -551,7 +552,7 @@ export function InterferenceStudio() {
           </span>
         </button>
 
-        {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && view !== 'reveals' && view !== 'camera' && view !== 'tactile' && view !== 'type' && (
+        {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && view !== 'reveals' && view !== 'camera' && view !== 'tactile' && view !== 'type' && view !== 'indian' && (
           <nav className="flex items-center gap-6 text-[13px] font-medium">
             {(
               [
@@ -595,7 +596,7 @@ export function InterferenceStudio() {
               <span>Library</span>
             </button>
           )}
-          {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && view !== 'reveals' && view !== 'camera' && view !== 'tactile' && view !== 'type' && (
+          {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && view !== 'reveals' && view !== 'camera' && view !== 'tactile' && view !== 'type' && view !== 'indian' && (
             <button
               type="button"
               onClick={() => {
@@ -622,6 +623,7 @@ export function InterferenceStudio() {
           onOpenCameraStudio={() => setView('camera')}
           onOpenTactileStudio={() => setView('tactile')}
           onOpenTypeStudio={() => setView('type')}
+          onOpenIndianStudio={() => setView('indian')}
         />
       )}
 
@@ -794,6 +796,10 @@ export function InterferenceStudio() {
 
       {view === 'type' && (
         <TypeWorkspace brandName={params.brandName} />
+      )}
+
+      {view === 'indian' && (
+        <IndianWorkspace brandName={params.brandName} />
       )}
 
       {view === 'scenes' && (
