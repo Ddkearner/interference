@@ -24,9 +24,10 @@ import type {
 } from '@/types/interference';
 import { ExportModal } from './ExportModal';
 import { InspectorPanel } from './InspectorPanel';
+import { LibraryWorkspace } from './LibraryWorkspace';
 import { ViewportStage } from './ViewportStage';
 
-type ActiveView = 'studio' | 'presets' | 'scenes';
+type ActiveView = 'studio' | 'presets' | 'library' | 'scenes';
 
 export function InterferenceStudio() {
   const [view, setView] = useState<ActiveView>('studio');
@@ -536,7 +537,8 @@ export function InterferenceStudio() {
           {(
             [
               { id: 'studio', label: 'Studio' },
-              { id: 'presets', label: `Presets (${allPresets.length})` },
+              { id: 'presets', label: 'Presets' },
+              { id: 'library', label: 'Glass' },
               { id: 'scenes', label: 'Scenes' },
             ] as const
           ).map((item) => {
@@ -718,6 +720,10 @@ export function InterferenceStudio() {
             ))}
           </div>
         </main>
+      )}
+
+      {view === 'library' && (
+        <LibraryWorkspace brandName={params.brandName} />
       )}
 
       {view === 'scenes' && (
