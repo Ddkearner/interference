@@ -3,7 +3,8 @@ export type LibraryCategory =
   | 'kinetic-type'
   | 'micro-interactions'
   | 'state-morphs'
-  | 'ambient-backdrops';
+  | 'ambient-backdrops'
+  | 'camera-optics';
 
 export interface LibraryExportSpec {
   id: string;

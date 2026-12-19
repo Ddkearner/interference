@@ -23,15 +23,17 @@ import type {
   PresetDefinition,
   SceneId,
 } from '@/types/interference';
+import { CameraWorkspace } from './CameraWorkspace';
 import { ExportModal } from './ExportModal';
 import { FluidWorkspace } from './FluidWorkspace';
 import { FoilWorkspace } from './FoilWorkspace';
 import { InspectorPanel } from './InspectorPanel';
 import { LibraryHome } from './LibraryHome';
 import { LibraryWorkspace } from './LibraryWorkspace';
+import { RevealWorkspace } from './RevealWorkspace';
 import { ViewportStage } from './ViewportStage';
 
-type ActiveView = 'home' | 'studio' | 'presets' | 'library' | 'foil' | 'fluid' | 'scenes';
+type ActiveView = 'home' | 'studio' | 'presets' | 'library' | 'foil' | 'fluid' | 'reveals' | 'camera' | 'scenes';
 
 export function InterferenceStudio() {
   const [view, setView] = useState<ActiveView>('home');
@@ -547,7 +549,7 @@ export function InterferenceStudio() {
           </span>
         </button>
 
-        {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && (
+        {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && view !== 'reveals' && view !== 'camera' && (
           <nav className="flex items-center gap-6 text-[13px] font-medium">
             {(
               [
@@ -591,7 +593,7 @@ export function InterferenceStudio() {
               <span>Library</span>
             </button>
           )}
-          {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && (
+          {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && view !== 'reveals' && view !== 'camera' && (
             <button
               type="button"
               onClick={() => {
@@ -614,6 +616,8 @@ export function InterferenceStudio() {
           onOpenGlassStudio={() => setView('library')}
           onOpenFoilStudio={() => setView('foil')}
           onOpenFluidStudio={() => setView('fluid')}
+          onOpenRevealStudio={() => setView('reveals')}
+          onOpenCameraStudio={() => setView('camera')}
         />
       )}
 
@@ -770,6 +774,14 @@ export function InterferenceStudio() {
 
       {view === 'fluid' && (
         <FluidWorkspace brandName={params.brandName} />
+      )}
+
+      {view === 'reveals' && (
+        <RevealWorkspace brandName={params.brandName} />
+      )}
+
+      {view === 'camera' && (
+        <CameraWorkspace brandName={params.brandName} />
       )}
 
       {view === 'scenes' && (
