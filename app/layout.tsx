@@ -24,20 +24,25 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Interference — Wave Gradient Transition Studio',
+  title: 'Interference by Deepak',
   description:
-    'Real-time optical wave gradient transition studio for UI layers, rounded cards, and typography. Craft refractive swells, chromatic splits, edge cling, echoes, and sparks.',
+    'A clean optical UI motion library featuring real WebGL2 wave gradient transitions and Snell’s Law Liquid Glass refraction lenses.',
+  icons: {
+    icon: '/logo.svg',
+    shortcut: '/logo.svg',
+    apple: '/logo.svg',
+  },
   openGraph: {
-    title: 'Interference — Wave Gradient Transition Studio',
+    title: 'Interference by Deepak',
     description:
-      'Real-time optical wave gradient transition studio for UI layers, rounded cards, and typography.',
+      'Real WebGL2 wave gradient transitions and Liquid Glass refraction lenses.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Interference — Wave Gradient Transition Studio',
+    title: 'Interference by Deepak',
     description:
-      'Real-time optical wave gradient transition studio for UI layers, rounded cards, and typography.',
+      'Real WebGL2 wave gradient transitions and Liquid Glass refraction lenses.',
   },
 };
 

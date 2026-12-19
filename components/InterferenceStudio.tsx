@@ -1,7 +1,8 @@
 'use client';
 
-import { ArrowUpRight, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Trash2, Upload } from 'lucide-react';
 import { motion } from 'motion/react';
+import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ASPECT_RATIOS,
@@ -24,13 +25,14 @@ import type {
 } from '@/types/interference';
 import { ExportModal } from './ExportModal';
 import { InspectorPanel } from './InspectorPanel';
+import { LibraryHome } from './LibraryHome';
 import { LibraryWorkspace } from './LibraryWorkspace';
 import { ViewportStage } from './ViewportStage';
 
-type ActiveView = 'studio' | 'presets' | 'library' | 'scenes';
+type ActiveView = 'home' | 'studio' | 'presets' | 'library' | 'scenes';
 
 export function InterferenceStudio() {
-  const [view, setView] = useState<ActiveView>('studio');
+  const [view, setView] = useState<ActiveView>('home');
   const [presetCategory, setPresetCategory] = useState<string>('All');
   const [sceneId, setSceneId] = useState<SceneId>('payment-modal');
   const [aspectRatio, setAspectRatio] = useState<AspectRatioId>('16:9');
@@ -523,61 +525,93 @@ export function InterferenceStudio() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#09090c] text-[#f5f5f7]">
-      {/* Clean 3-zone Top Navigation Bar */}
-      <header className="h-14 shrink-0 flex items-center justify-between gap-8 px-5 border-b border-white/[0.08] bg-[#0c0c10] sticky top-0 z-30">
+      {/* Clean minimal header: Interference by Deepak */}
+      <header className="h-14 shrink-0 flex items-center justify-between gap-6 px-5 sm:px-8 border-b border-white/[0.08] bg-[#0c0c10] sticky top-0 z-30">
         <button
           type="button"
-          onClick={() => setView('studio')}
-          className="font-display text-[17px] font-bold tracking-tight text-[#f5f5f7] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f08a6c]/60 rounded"
+          onClick={() => setView('home')}
+          className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f08a6c]/60 rounded"
         >
-          Interference
+          <Image
+            src="/logo.svg"
+            alt=""
+            width={26}
+            height={26}
+            className="w-[26px] h-[26px] rounded-md shrink-0"
+            referrerPolicy="no-referrer"
+          />
+          <span className="font-display text-[15.5px] font-semibold tracking-tight text-[#f5f5f7]">
+            Interference <span className="font-normal text-[#8e8e9b]">by {params.brandName || 'Deepak'}</span>
+          </span>
         </button>
 
-        <nav className="flex items-center gap-6 text-[13px] font-medium">
-          {(
-            [
-              { id: 'studio', label: 'Studio' },
-              { id: 'presets', label: 'Presets' },
-              { id: 'library', label: 'Glass' },
-              { id: 'scenes', label: 'Scenes' },
-            ] as const
-          ).map((item) => {
-            const active = view === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setView(item.id)}
-                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none ${
-                  active ? 'text-[#f5f5f7]' : 'text-[#8e8e9b] hover:text-[#dcdce4]'
-                }`}
-              >
-                {item.label}
-                {active && (
-                  <motion.span
-                    layoutId="nav-underline"
-                    className="absolute left-0 right-0 -bottom-[17px] h-[2px] bg-[#f5f5f7]"
-                    transition={{ type: 'spring', stiffness: 450, damping: 36 }}
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
+        {view !== 'home' && view !== 'library' && (
+          <nav className="flex items-center gap-6 text-[13px] font-medium">
+            {(
+              [
+                { id: 'studio', label: 'Studio' },
+                { id: 'presets', label: 'Presets' },
+                { id: 'scenes', label: 'Scenes' },
+              ] as const
+            ).map((item) => {
+              const active = view === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setView(item.id)}
+                  className={`relative py-1 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none ${
+                    active ? 'text-[#f5f5f7]' : 'text-[#8e8e9b] hover:text-[#dcdce4]'
+                  }`}
+                >
+                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-underline"
+                      className="absolute left-0 right-0 -bottom-[17px] h-[2px] bg-[#f5f5f7]"
+                      transition={{ type: 'spring', stiffness: 450, damping: 36 }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        )}
 
-        <div className="shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              if (view !== 'studio') setView('studio');
-              setExportOpen(true);
-            }}
-            className="px-4 py-1.5 rounded-lg bg-[#f5f5f7] hover:bg-white text-[#09090c] text-[12.5px] font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f08a6c]"
-          >
-            Export
-          </button>
+        <div className="flex items-center gap-3 shrink-0">
+          {view !== 'home' && (
+            <button
+              type="button"
+              onClick={() => setView('home')}
+              className="px-3 py-1.5 rounded-lg text-[12.5px] font-medium text-[#a4a4b0] hover:text-white hover:bg-white/[0.06] flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Library</span>
+            </button>
+          )}
+          {view !== 'home' && view !== 'library' && (
+            <button
+              type="button"
+              onClick={() => {
+                if (view !== 'studio') setView('studio');
+                setExportOpen(true);
+              }}
+              className="px-4 py-1.5 rounded-lg bg-[#f5f5f7] hover:bg-white text-[#09090c] text-[12.5px] font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f08a6c]"
+            >
+              Export
+            </button>
+          )}
         </div>
       </header>
+
+      {/* Minimal live-preview library home */}
+      {view === 'home' && (
+        <LibraryHome
+          brandName={params.brandName}
+          onOpenWaveStudio={() => setView('studio')}
+          onOpenGlassStudio={() => setView('library')}
+        />
+      )}
 
       {/* Main content views */}
       {view === 'studio' && (
