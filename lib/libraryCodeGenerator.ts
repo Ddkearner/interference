@@ -7,7 +7,8 @@ export type LibraryCategory =
   | 'camera-optics'
   | 'tactile-controls'
   | 'optical-type'
-  | 'indian-kala';
+  | 'indian-kala'
+  | 'dynamic-island';
 
 export interface LibraryExportSpec {
   id: string;
