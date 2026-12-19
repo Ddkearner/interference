@@ -31,9 +31,11 @@ import { InspectorPanel } from './InspectorPanel';
 import { LibraryHome } from './LibraryHome';
 import { LibraryWorkspace } from './LibraryWorkspace';
 import { RevealWorkspace } from './RevealWorkspace';
+import { TactileWorkspace } from './TactileWorkspace';
+import { TypeWorkspace } from './TypeWorkspace';
 import { ViewportStage } from './ViewportStage';
 
-type ActiveView = 'home' | 'studio' | 'presets' | 'library' | 'foil' | 'fluid' | 'reveals' | 'camera' | 'scenes';
+type ActiveView = 'home' | 'studio' | 'presets' | 'library' | 'foil' | 'fluid' | 'reveals' | 'camera' | 'tactile' | 'type' | 'scenes';
 
 export function InterferenceStudio() {
   const [view, setView] = useState<ActiveView>('home');
@@ -549,7 +551,7 @@ export function InterferenceStudio() {
           </span>
         </button>
 
-        {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && view !== 'reveals' && view !== 'camera' && (
+        {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && view !== 'reveals' && view !== 'camera' && view !== 'tactile' && view !== 'type' && (
           <nav className="flex items-center gap-6 text-[13px] font-medium">
             {(
               [
@@ -593,7 +595,7 @@ export function InterferenceStudio() {
               <span>Library</span>
             </button>
           )}
-          {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && view !== 'reveals' && view !== 'camera' && (
+          {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && view !== 'reveals' && view !== 'camera' && view !== 'tactile' && view !== 'type' && (
             <button
               type="button"
               onClick={() => {
@@ -618,6 +620,8 @@ export function InterferenceStudio() {
           onOpenFluidStudio={() => setView('fluid')}
           onOpenRevealStudio={() => setView('reveals')}
           onOpenCameraStudio={() => setView('camera')}
+          onOpenTactileStudio={() => setView('tactile')}
+          onOpenTypeStudio={() => setView('type')}
         />
       )}
 
@@ -782,6 +786,14 @@ export function InterferenceStudio() {
 
       {view === 'camera' && (
         <CameraWorkspace brandName={params.brandName} />
+      )}
+
+      {view === 'tactile' && (
+        <TactileWorkspace brandName={params.brandName} />
+      )}
+
+      {view === 'type' && (
+        <TypeWorkspace brandName={params.brandName} />
       )}
 
       {view === 'scenes' && (

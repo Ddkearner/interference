@@ -4,7 +4,9 @@ export type LibraryCategory =
   | 'micro-interactions'
   | 'state-morphs'
   | 'ambient-backdrops'
-  | 'camera-optics';
+  | 'camera-optics'
+  | 'tactile-controls'
+  | 'optical-type';
 
 export interface LibraryExportSpec {
   id: string;
