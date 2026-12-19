@@ -10,7 +10,8 @@ export type LibraryCategory =
   | 'indian-kala'
   | 'dynamic-island'
   | 'sheet-drawer'
-  | 'progressive-edge';
+  | 'progressive-edge'
+  | 'motion-smear';
 
 export interface LibraryExportSpec {
   id: string;

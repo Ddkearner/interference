@@ -28,9 +28,10 @@ import { ExportModal } from './ExportModal';
 import { InspectorPanel } from './InspectorPanel';
 import { LibraryHome } from './LibraryHome';
 import { LibraryWorkspace } from './LibraryWorkspace';
+import { SmearWorkspace } from './SmearWorkspace';
 import { ViewportStage } from './ViewportStage';
 
-type ActiveView = 'home' | 'studio' | 'presets' | 'library' | 'edge' | 'scenes';
+type ActiveView = 'home' | 'studio' | 'presets' | 'library' | 'edge' | 'smear' | 'scenes';
 
 export function InterferenceStudio() {
   const [view, setView] = useState<ActiveView>('home');
@@ -546,7 +547,7 @@ export function InterferenceStudio() {
           </span>
         </button>
 
-        {view !== 'home' && view !== 'library' && view !== 'edge' && (
+        {view !== 'home' && view !== 'library' && view !== 'edge' && view !== 'smear' && (
           <nav className="flex items-center gap-6 text-[13px] font-medium">
             {(
               [
@@ -590,7 +591,7 @@ export function InterferenceStudio() {
               <span>Library</span>
             </button>
           )}
-          {view !== 'home' && view !== 'library' && view !== 'edge' && (
+          {view !== 'home' && view !== 'library' && view !== 'edge' && view !== 'smear' && (
             <button
               type="button"
               onClick={() => {
@@ -612,6 +613,7 @@ export function InterferenceStudio() {
           onOpenWaveStudio={() => setView('studio')}
           onOpenGlassStudio={() => setView('library')}
           onOpenEdgeStudio={() => setView('edge')}
+          onOpenSmearStudio={() => setView('smear')}
         />
       )}
 
@@ -764,6 +766,10 @@ export function InterferenceStudio() {
 
       {view === 'edge' && (
         <EdgeWorkspace brandName={params.brandName} />
+      )}
+
+      {view === 'smear' && (
+        <SmearWorkspace brandName={params.brandName} />
       )}
 
       {view === 'scenes' && (
