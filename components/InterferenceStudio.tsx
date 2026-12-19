@@ -24,12 +24,14 @@ import type {
   SceneId,
 } from '@/types/interference';
 import { ExportModal } from './ExportModal';
+import { FluidWorkspace } from './FluidWorkspace';
+import { FoilWorkspace } from './FoilWorkspace';
 import { InspectorPanel } from './InspectorPanel';
 import { LibraryHome } from './LibraryHome';
 import { LibraryWorkspace } from './LibraryWorkspace';
 import { ViewportStage } from './ViewportStage';
 
-type ActiveView = 'home' | 'studio' | 'presets' | 'library' | 'scenes';
+type ActiveView = 'home' | 'studio' | 'presets' | 'library' | 'foil' | 'fluid' | 'scenes';
 
 export function InterferenceStudio() {
   const [view, setView] = useState<ActiveView>('home');
@@ -545,7 +547,7 @@ export function InterferenceStudio() {
           </span>
         </button>
 
-        {view !== 'home' && view !== 'library' && (
+        {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && (
           <nav className="flex items-center gap-6 text-[13px] font-medium">
             {(
               [
@@ -589,7 +591,7 @@ export function InterferenceStudio() {
               <span>Library</span>
             </button>
           )}
-          {view !== 'home' && view !== 'library' && (
+          {view !== 'home' && view !== 'library' && view !== 'foil' && view !== 'fluid' && (
             <button
               type="button"
               onClick={() => {
@@ -610,6 +612,8 @@ export function InterferenceStudio() {
           brandName={params.brandName}
           onOpenWaveStudio={() => setView('studio')}
           onOpenGlassStudio={() => setView('library')}
+          onOpenFoilStudio={() => setView('foil')}
+          onOpenFluidStudio={() => setView('fluid')}
         />
       )}
 
@@ -758,6 +762,14 @@ export function InterferenceStudio() {
 
       {view === 'library' && (
         <LibraryWorkspace brandName={params.brandName} />
+      )}
+
+      {view === 'foil' && (
+        <FoilWorkspace brandName={params.brandName} />
+      )}
+
+      {view === 'fluid' && (
+        <FluidWorkspace brandName={params.brandName} />
       )}
 
       {view === 'scenes' && (
