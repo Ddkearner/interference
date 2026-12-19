@@ -1,0 +1,6 @@
+{
+  "name": "Interference",
+  "description": "Real-time optical wave gradient transition studio for UI layers, cards, and typography.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
